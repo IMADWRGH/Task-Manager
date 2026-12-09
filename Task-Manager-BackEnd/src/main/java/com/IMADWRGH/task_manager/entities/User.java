@@ -40,13 +40,8 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private Role role=Role.USER; // default role -> user
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_board",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "board_id")
-    )
-    private List<Board> boards = new ArrayList<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BoardMembership> memberships = new ArrayList<>();
 
     @OneToMany(mappedBy = "assignee")
     private List<Card> cards = new ArrayList<>();

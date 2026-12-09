@@ -19,9 +19,9 @@ public class Board {
     @Column(length = 100, nullable = false)
     private String name;
 
-    // Bidirectional ManyToMany – User is the owner (has @JoinTable)
-    @ManyToMany(mappedBy = "boards")
-    private List<User> users = new ArrayList<>();
+    // One Board has many role-bearing memberships (owners / editors / viewers)
+    @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BoardMembership> memberships = new ArrayList<>();
 
     // One Board has many Swimlanes
     @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -35,5 +35,10 @@ public class Board {
     public void addSwimlane(Swimlane swimlane) {
         swimlanes.add(swimlane);
         swimlane.setBoard(this);
+    }
+
+    public void addMembership(BoardMembership membership) {
+        memberships.add(membership);
+        membership.setBoard(this);
     }
 }

@@ -3,6 +3,8 @@ package com.IMADWRGH.task_manager.dto.card;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Setter
@@ -15,9 +17,9 @@ public class CardUpdateRequestDTO {
 
     private String content;
 
-    private Long swimlaneId;  // Allow moving card to different swimlane
+    private LocalDate dueDate;
 
-    private Long assigneeId;  // Allow reassigning
+    private Long assigneeId;
 
-    private Integer order;
+    private List<Long> labelIds;
 }

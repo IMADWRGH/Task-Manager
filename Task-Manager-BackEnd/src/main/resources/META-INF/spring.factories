@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=com.IMADWRGH.task_manager.config.DotenvEnvironmentPostProcessor

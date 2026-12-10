@@ -3,6 +3,9 @@ package com.IMADWRGH.task_manager.dto.card;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,10 +18,9 @@ public class CardCreateRequestDTO {
 
     private String content;
 
-    @NotNull(message = "Swimlane ID is required")
-    private Long swimlaneId;
+    private LocalDate dueDate;
 
     private Long assigneeId;
 
-    private Integer order;
+    private List<Long> labelIds;
 }

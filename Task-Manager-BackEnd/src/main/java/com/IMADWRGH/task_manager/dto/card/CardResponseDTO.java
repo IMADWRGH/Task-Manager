@@ -1,8 +1,12 @@
 package com.IMADWRGH.task_manager.dto.card;
 
+import com.IMADWRGH.task_manager.dto.label.LabelResponseDTO;
 import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneSummaryDTO;
 import com.IMADWRGH.task_manager.dto.user.UserSummaryDTO;
 import lombok.*;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Setter
@@ -14,6 +18,8 @@ public class CardResponseDTO {
     private String name;
     private String content;
     private Integer order;
-    private UserSummaryDTO assignee;      // ← Nested user info (Bob's data!)
+    private LocalDate dueDate;
+    private UserSummaryDTO assignee;
+    private List<LabelResponseDTO> labels;
     private SwimlaneSummaryDTO swimlane;
 }

@@ -13,9 +13,4 @@ public class SwimlaneCreateRequestDTO {
     @NotBlank(message = "Swimlane name is required")
     @Size(max = 100)
     private String name;
-
-    @NotNull(message = "Board ID is required")
-    private Long boardId;
-
-    private Integer order;
 }

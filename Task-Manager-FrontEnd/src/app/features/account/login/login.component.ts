@@ -1,45 +1,87 @@
-import { Component, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
 import {
-  ReactiveFormsModule,
   NonNullableFormBuilder,
+  ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatInputModule } from '@angular/material/input';
 import { Router, RouterModule } from '@angular/router';
-import { ILogin, ILoginReponse } from '../../../shared/models/user.model';
-import { AuthService } from '../../../shared/services/auth/auth.service';
-import { UserService } from '../../../shared/services/user/user.service';
+import { AuthApiService } from '../../../shared/services/auth/auth-api.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [MatInputModule, ReactiveFormsModule, MatButtonModule, RouterModule],
+  imports: [ReactiveFormsModule, RouterModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  private readonly userService = inject(UserService);
-  private readonly authService = inject(AuthService);
+  private readonly authApi = inject(AuthApiService);
   private readonly router = inject(Router);
-  fb = inject(NonNullableFormBuilder);
-  loginForm = this.fb.group({
-    email: this.fb.control('', [Validators.required, Validators.email]),
-    password: this.fb.control('', [
-      Validators.required,
-      Validators.minLength(8),
-    ]),
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  readonly showPassword = signal(false);
+  readonly submitting = signal(false);
+  readonly submitError = signal<string | null>(null);
+
+  readonly loginForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    remember: [true],
   });
 
-  login() {
+  showError(controlName: 'email' | 'password'): boolean {
+    const control = this.loginForm.controls[controlName];
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  togglePassword(): void {
+    this.showPassword.update((visible) => !visible);
+  }
+
+  login(): void {
+    this.submitError.set(null);
+
     if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
       return;
     }
-    this.userService
-      .login(this.loginForm.value as ILogin)
-      .subscribe((token: ILoginReponse) => {
-        this.authService.token = token.accessToken;
-        this.router.navigateByUrl('/boards');
-      });
+
+    if (this.submitting()) {
+      return;
+    }
+
+    this.submitting.set(true);
+    const { email, password, remember } = this.loginForm.getRawValue();
+
+    this.authApi.login({ email, password }, remember).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        void this.router.navigateByUrl('/boards');
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.submitError.set(this.readError(error));
+      },
+    });
+  }
+
+  private readError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const body = error.error as { message?: string; error?: string } | null;
+      if (body?.message) {
+        return body.message;
+      }
+      if (body?.error) {
+        return body.error;
+      }
+      if (error.status === 0) {
+        return 'Unable to reach the server. Please try again.';
+      }
+      if (error.status === 401) {
+        return 'Invalid email or password.';
+      }
+    }
+    return 'Something went wrong. Please try again.';
   }
 }

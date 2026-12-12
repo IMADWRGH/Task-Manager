@@ -11,4 +11,6 @@ public class BoardSummaryDTO {
 
     private Long id;
     private String name;
+    private Long projectId;
+    private String projectName;
 }

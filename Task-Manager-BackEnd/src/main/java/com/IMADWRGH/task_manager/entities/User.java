@@ -41,7 +41,7 @@ public class User implements UserDetails {
     private Role role=Role.USER; // default role -> user
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BoardMembership> memberships = new ArrayList<>();
+    private List<ProjectMembership> projectMemberships = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RefreshToken> refreshTokens = new ArrayList<>();

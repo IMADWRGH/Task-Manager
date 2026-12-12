@@ -11,7 +11,9 @@ import org.mapstruct.ReportingPolicy;
 public interface CardMapper {
 
     @Mapping(target = "order", source = "position")
-    @Mapping(target = "swimlane", ignore = true)
+    @Mapping(target = "swimlane.id", source = "swimlane.id")
+    @Mapping(target = "swimlane.name", source = "swimlane.name")
+    @Mapping(target = "swimlane.order", source = "swimlane.position")
     CardResponseDTO toResponse(Card card);
 
     @Mapping(target = "order", source = "position")

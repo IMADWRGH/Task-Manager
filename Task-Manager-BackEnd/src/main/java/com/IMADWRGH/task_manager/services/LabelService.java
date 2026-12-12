@@ -3,7 +3,7 @@ package com.IMADWRGH.task_manager.services;
 import com.IMADWRGH.task_manager.dto.label.LabelCreateRequestDTO;
 import com.IMADWRGH.task_manager.dto.label.LabelResponseDTO;
 import com.IMADWRGH.task_manager.entities.Board;
-import com.IMADWRGH.task_manager.entities.BoardRole;
+import com.IMADWRGH.task_manager.entities.ProjectRole;
 import com.IMADWRGH.task_manager.entities.Label;
 import com.IMADWRGH.task_manager.entities.User;
 import com.IMADWRGH.task_manager.exception.NotFoundException;
@@ -19,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LabelService {
 
-    private static final BoardRole[] EDITORS = {BoardRole.OWNER, BoardRole.EDITOR};
+    private static final ProjectRole[] EDITORS = {ProjectRole.OWNER, ProjectRole.EDITOR};
 
     private final LabelRepository labelRepo;
     private final LabelMapper labelMapper;
@@ -57,7 +57,7 @@ public class LabelService {
         labelRepo.delete(label);
     }
 
-    private Label getAccessibleLabel(Long labelId, User user, BoardRole... requiredRoles) {
+    private Label getAccessibleLabel(Long labelId, User user, ProjectRole... requiredRoles) {
         Label label = labelRepo.findById(labelId)
                 .orElseThrow(() -> new NotFoundException("Label not found with id: " + labelId));
         boardService.requireBoardAccess(label.getBoard().getId(), user, requiredRoles);

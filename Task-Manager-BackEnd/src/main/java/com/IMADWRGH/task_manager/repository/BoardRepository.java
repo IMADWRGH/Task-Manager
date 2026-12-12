@@ -9,7 +9,9 @@ import java.util.List;
 @Repository
 public interface BoardRepository extends JpaRepository<Board, Long> {
 
-    List<Board> findAllByMemberships_UserIdOrderByIdDesc(Long userId);
+    List<Board> findAllByOrderByIdDesc();
 
-    boolean existsByIdAndMemberships_UserId(Long boardId, Long userId);
+    List<Board> findAllByProject_Memberships_UserIdOrderByIdDesc(Long userId);
+
+    List<Board> findAllByProjectIdOrderByIdDesc(Long projectId);
 }

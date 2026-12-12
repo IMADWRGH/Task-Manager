@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Component
@@ -40,6 +41,44 @@ public class JwtUtil {
         return extractClaim(token, Claims::getSubject);
     }
 
+    /**
+     * Parses and validates the token signature/expiry, then enforces that it is an
+     * access token (never a refresh token) before returning its subject (email).
+     *
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired,
+     *                                      malformed or not an access token
+     */
+    public String extractAccessTokenSubject(String token) {
+        Claims claims = parseClaims(token);
+        if (!TYPE_ACCESS.equals(claims.get(CLAIM_TYPE, String.class))) {
+            throw new JwtException("Token is not an access token");
+        }
+        String subject = claims.getSubject();
+        if (subject == null || subject.isBlank()) {
+            throw new JwtException("Token subject is missing");
+        }
+        return subject;
+    }
+
+    /**
+     * Parses and validates the token signature/expiry, then enforces that it is a
+     * refresh token before returning its claims.
+     *
+     * @throws io.jsonwebtoken.JwtException if the token is invalid, expired,
+     *                                      malformed or not a refresh token
+     */
+    public Claims parseRefreshTokenClaims(String token) {
+        Claims claims = parseClaims(token);
+        if (!TYPE_REFRESH.equals(claims.get(CLAIM_TYPE, String.class))) {
+            throw new JwtException("Token is not a refresh token");
+        }
+        String subject = claims.getSubject();
+        if (subject == null || subject.isBlank()) {
+            throw new JwtException("Token subject is missing");
+        }
+        return claims;
+    }
+
     public boolean isAccessTokenValid(String token, String email) {
         return isValid(token, email, TYPE_ACCESS);
     }
@@ -51,6 +90,7 @@ public class JwtUtil {
     private String buildToken(String subject, String type, long expirationMs) {
         Date now = new Date();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(subject)
                 .claim(CLAIM_TYPE, type)
                 .issuedAt(now)

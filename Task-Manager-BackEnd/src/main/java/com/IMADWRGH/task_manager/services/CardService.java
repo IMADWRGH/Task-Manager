@@ -3,8 +3,9 @@ package com.IMADWRGH.task_manager.services;
 import com.IMADWRGH.task_manager.dto.card.CardCreateRequestDTO;
 import com.IMADWRGH.task_manager.dto.card.CardMoveRequestDTO;
 import com.IMADWRGH.task_manager.dto.card.CardResponseDTO;
+import com.IMADWRGH.task_manager.dto.card.CardSummaryDTO;
 import com.IMADWRGH.task_manager.dto.card.CardUpdateRequestDTO;
-import com.IMADWRGH.task_manager.entities.BoardRole;
+import com.IMADWRGH.task_manager.entities.ProjectRole;
 import com.IMADWRGH.task_manager.entities.Card;
 import com.IMADWRGH.task_manager.entities.Label;
 import com.IMADWRGH.task_manager.entities.Swimlane;
@@ -24,7 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CardService {
 
-    private static final BoardRole[] EDITORS = {BoardRole.OWNER, BoardRole.EDITOR};
+    private static final ProjectRole[] EDITORS = {ProjectRole.OWNER, ProjectRole.EDITOR};
 
     private final CardRepository cardRepo;
     private final CardMapper cardMapper;
@@ -34,9 +35,11 @@ public class CardService {
     private final UserRepository userRepo;
 
     @Transactional(readOnly = true)
-    public List<Card> getCardsOfSwimlane(Long swimlaneId, User user) {
+    public List<CardSummaryDTO> getCardsOfSwimlane(Long swimlaneId, User user) {
         swimlaneService.getAccessibleSwimlane(swimlaneId, user);
-        return cardRepo.findAllBySwimlaneIdOrderByPositionAsc(swimlaneId);
+        return cardRepo.findAllBySwimlaneIdOrderByPositionAsc(swimlaneId).stream()
+                .map(cardMapper::toSummary)
+                .toList();
     }
 
     @Transactional
@@ -83,6 +86,11 @@ public class CardService {
         Card card = getAccessibleCard(cardId, currentUser, EDITORS);
         Swimlane source = card.getSwimlane();
         Swimlane target = swimlaneService.getAccessibleSwimlane(request.getSwimlaneId(), currentUser, EDITORS);
+
+        if (!source.getBoard().getId().equals(target.getBoard().getId())) {
+            throw new IllegalArgumentException("Cards can only be moved within the same board");
+        }
+
         boolean sameSwimlane = source.getId().equals(target.getId());
 
         int removedFrom = card.getPosition();
@@ -109,10 +117,14 @@ public class CardService {
     }
 
     private void applyAssignee(Card card, Long assigneeId, Swimlane swimlane) {
+        if (assigneeId == null) {
+            card.setAssignee(null);
+            return;
+        }
         Long boardId = swimlane.getBoard().getId();
         User assignee = userRepo.findById(assigneeId)
                 .orElseThrow(() -> new NotFoundException("Assignee not found with id: " + assigneeId));
-        if (!boardService.isMemberOfBoard(assignee.getId(), boardId)) {
+        if (!boardService.isMemberOfBoardProject(assignee.getId(), boardId)) {
             throw new NotFoundException("Assignee is not a member of this board");
         }
         card.setAssignee(assignee);
@@ -133,7 +145,7 @@ public class CardService {
         }
     }
 
-    private Card getAccessibleCard(Long cardId, User user, BoardRole... requiredRoles) {
+    private Card getAccessibleCard(Long cardId, User user, ProjectRole... requiredRoles) {
         Card card = cardRepo.findById(cardId)
                 .orElseThrow(() -> new NotFoundException("Card not found with id: " + cardId));
         swimlaneService.getAccessibleSwimlane(card.getSwimlane().getId(), user, requiredRoles);

@@ -1,6 +1,7 @@
 package com.IMADWRGH.task_manager.dto.board;
 
-import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneSummaryDTO;
+import com.IMADWRGH.task_manager.dto.project.ProjectMemberDTO;
+import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneResponseDTO;
 import lombok.*;
 
 import java.util.List;
@@ -14,6 +15,8 @@ public class BoardResponseDTO {
 
     private Long id;
     private String name;
-    private List<BoardMemberDTO> members;       // Members with their board role
-    private List<SwimlaneSummaryDTO> swimlanes;
+    private Long projectId;
+    private String projectName;
+    private List<ProjectMemberDTO> members;     // Members inherited from the parent project
+    private List<SwimlaneResponseDTO> swimlanes;
 }

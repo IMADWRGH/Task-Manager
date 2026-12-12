@@ -2,6 +2,7 @@ package com.IMADWRGH.task_manager.services;
 
 import com.IMADWRGH.task_manager.dto.user.UserResponseDTO;
 import com.IMADWRGH.task_manager.dto.user.UserRoleUpdateRequestDTO;
+import com.IMADWRGH.task_manager.dto.user.UserSummaryDTO;
 import com.IMADWRGH.task_manager.dto.user.UserUpdateRequestDTO;
 import com.IMADWRGH.task_manager.entities.User;
 import com.IMADWRGH.task_manager.exception.ConflictException;
@@ -9,6 +10,7 @@ import com.IMADWRGH.task_manager.exception.NotFoundException;
 import com.IMADWRGH.task_manager.mapper.UserMapper;
 import com.IMADWRGH.task_manager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +48,16 @@ public class UserService {
     }
 
     // -------------------------------------------------------------- admin ops
+
+    @Transactional(readOnly = true)
+    public List<UserSummaryDTO> searchUsers(String query) {
+        if (query == null || query.trim().length() < 2) {
+            return List.of();
+        }
+        return userRepo.search(query.trim(), PageRequest.of(0, 10)).stream()
+                .map(userMapper::toSummary)
+                .toList();
+    }
 
     @Transactional(readOnly = true)
     public List<UserResponseDTO> getAllUsers() {

@@ -15,5 +15,6 @@ public interface SwimlaneMapper {
     SwimlaneSummaryDTO toSummary(Swimlane swimlane);
 
     @Mapping(target = "order", source = "position")
+    @Mapping(target = "board", ignore = true)
     SwimlaneResponseDTO toResponse(Swimlane swimlane);
 }

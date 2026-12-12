@@ -4,7 +4,7 @@ import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneCreateRequestDTO;
 import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneSummaryDTO;
 import com.IMADWRGH.task_manager.dto.swimlane.SwimlaneUpdateRequestDTO;
 import com.IMADWRGH.task_manager.entities.Board;
-import com.IMADWRGH.task_manager.entities.BoardRole;
+import com.IMADWRGH.task_manager.entities.ProjectRole;
 import com.IMADWRGH.task_manager.entities.Swimlane;
 import com.IMADWRGH.task_manager.entities.User;
 import com.IMADWRGH.task_manager.exception.NotFoundException;
@@ -32,7 +32,7 @@ public class SwimlaneService {
 
     @Transactional
     public SwimlaneSummaryDTO createSwimlane(Long boardId, SwimlaneCreateRequestDTO request, User user) {
-        Board board = boardService.requireBoardAccess(boardId, user, BoardRole.OWNER, BoardRole.EDITOR);
+        Board board = boardService.requireBoardAccess(boardId, user, ProjectRole.OWNER, ProjectRole.EDITOR);
 
         Swimlane swimlane = new Swimlane();
         swimlane.setName(request.getName());
@@ -44,7 +44,7 @@ public class SwimlaneService {
 
     @Transactional
     public SwimlaneSummaryDTO updateSwimlane(Long swimlaneId, SwimlaneUpdateRequestDTO request, User user) {
-        Swimlane swimlane = getAccessibleSwimlane(swimlaneId, user, BoardRole.OWNER, BoardRole.EDITOR);
+        Swimlane swimlane = getAccessibleSwimlane(swimlaneId, user, ProjectRole.OWNER, ProjectRole.EDITOR);
         if (request.getName() != null && !request.getName().isBlank()) {
             swimlane.setName(request.getName());
         }
@@ -57,7 +57,7 @@ public class SwimlaneService {
     @Transactional
     public List<SwimlaneSummaryDTO> reorderSwimlanes(Long boardId, List<Long> orderedIds, User user) {
         List<Swimlane> swimlanes = getSwimlanesOfBoard(boardId, user);
-        boardService.requireBoardAccess(boardId, user, BoardRole.OWNER, BoardRole.EDITOR);
+        boardService.requireBoardAccess(boardId, user, ProjectRole.OWNER, ProjectRole.EDITOR);
 
         if (swimlanes.size() != orderedIds.size()
                 || swimlanes.stream().anyMatch(s -> !orderedIds.contains(s.getId()))) {
@@ -72,7 +72,7 @@ public class SwimlaneService {
 
     @Transactional
     public void deleteSwimlane(Long swimlaneId, User user) {
-        Swimlane swimlane = getAccessibleSwimlane(swimlaneId, user, BoardRole.OWNER, BoardRole.EDITOR);
+        Swimlane swimlane = getAccessibleSwimlane(swimlaneId, user, ProjectRole.OWNER, ProjectRole.EDITOR);
         swimlaneRepo.delete(swimlane);
     }
 
@@ -80,7 +80,7 @@ public class SwimlaneService {
      * Loads a swimlane and verifies the user can access its board with one of the
      * given roles (empty array = any member).
      */
-    public Swimlane getAccessibleSwimlane(Long swimlaneId, User user, BoardRole... requiredRoles) {
+    public Swimlane getAccessibleSwimlane(Long swimlaneId, User user, ProjectRole... requiredRoles) {
         Swimlane swimlane = swimlaneRepo.findById(swimlaneId)
                 .orElseThrow(() -> new NotFoundException("Swimlane not found with id: " + swimlaneId));
         boardService.requireBoardAccess(swimlane.getBoard().getId(), user, requiredRoles);

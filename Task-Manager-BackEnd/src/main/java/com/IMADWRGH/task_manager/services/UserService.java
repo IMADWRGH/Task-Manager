@@ -4,10 +4,14 @@ import com.IMADWRGH.task_manager.dto.user.UserResponseDTO;
 import com.IMADWRGH.task_manager.dto.user.UserRoleUpdateRequestDTO;
 import com.IMADWRGH.task_manager.dto.user.UserSummaryDTO;
 import com.IMADWRGH.task_manager.dto.user.UserUpdateRequestDTO;
+import com.IMADWRGH.task_manager.entities.ProjectMembership;
+import com.IMADWRGH.task_manager.entities.ProjectRole;
 import com.IMADWRGH.task_manager.entities.User;
 import com.IMADWRGH.task_manager.exception.ConflictException;
 import com.IMADWRGH.task_manager.exception.NotFoundException;
 import com.IMADWRGH.task_manager.mapper.UserMapper;
+import com.IMADWRGH.task_manager.repository.CardRepository;
+import com.IMADWRGH.task_manager.repository.ProjectMembershipRepository;
 import com.IMADWRGH.task_manager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +26,8 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepo;
+    private final CardRepository cardRepo;
+    private final ProjectMembershipRepository membershipRepo;
     private final UserMapper userMapper;
 
     @Transactional(readOnly = true)
@@ -75,8 +81,18 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long userId) {
-        User user = findUserOrThrow(userId);
-        userRepo.delete(user);
+        findUserOrThrow(userId);
+
+        List<ProjectMembership> ownedMemberships = membershipRepo.findAllByUserIdAndRole(userId, ProjectRole.OWNER);
+        for (ProjectMembership membership : ownedMemberships) {
+            if (membershipRepo.countByProjectIdAndRole(membership.getProject().getId(), ProjectRole.OWNER) <= 1) {
+                throw new ConflictException(
+                        "Cannot delete user who is the sole owner of project with id: " + membership.getProject().getId());
+            }
+        }
+
+        cardRepo.unassignAllByUserId(userId);
+        userRepo.delete(findUserOrThrow(userId));
     }
 
     private User findUserOrThrow(Long userId) {
